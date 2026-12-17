@@ -22,6 +22,17 @@ import pytesseract
 from PIL import Image, ImageTk
 
 path = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+# The installer keeps model files private to SmartOCR, even with a shared engine.
+app_dir = os.path.dirname(os.path.abspath(__file__))
+engine_file = os.path.join(app_dir, 'tesseract-path.txt')
+if os.path.isfile(engine_file):
+    with open(engine_file, encoding='utf-8-sig') as cfg:
+        engine_path = cfg.read().strip()
+    if os.path.isabs(engine_path) and os.path.basename(engine_path).lower() == 'tesseract.exe' and os.path.isfile(engine_path):
+        path = engine_path
+model_dir = os.path.join(app_dir, 'tessdata')
+if all(os.path.isfile(os.path.join(model_dir, lang + '.traineddata')) for lang in ('por', 'eng')):
+    os.environ['TESSDATA_PREFIX'] = model_dir
 if os.path.isfile(path):
     pytesseract.pytesseract.tesseract_cmd = path
 ctk.set_appearance_mode('dark')
@@ -617,7 +628,7 @@ class LineReader:
         self.tsv = bind('TessBaseAPIGetTsvText',ptr,ptr,num)
         self.free = bind('TessDeleteText',None,ptr)
         self.handle = create()
-        if not self.handle or init(self.handle,os.path.join(directory,'tessdata').encode(),lang.encode()):
+        if not self.handle or init(self.handle,(os.environ.get('TESSDATA_PREFIX') or os.path.join(directory, 'tessdata')).encode(),lang.encode()):
             raise OSError('Modelo de OCR indisponível')
         mode(self.handle,7)
 

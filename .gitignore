@@ -11,3 +11,5 @@ transcricao_*.txt
 .env.*
 .vscode/
 .idea/
+tessdata/
+tesseract-path.txt
